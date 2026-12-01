@@ -63,6 +63,23 @@ function project_settings()
         if is_mode("release") and has_config("native") then
             add_cxflags("-march=native", "-mtune=native", {force = true})
         end
+
+        -- xmake embeds an rpath for packages it installs itself, but not for
+        -- packages resolved from the system (e.g. fmt/spdlog provided by an
+        -- activated conda environment). Without an rpath, binaries linked
+        -- against those shared libraries fail to start with "cannot open
+        -- shared object file". Reuse each package's link directories as
+        -- runtime search directories so `xmake run test_recti` works without
+        -- requiring LD_LIBRARY_PATH.
+        on_load(function (target)
+            for _, pkgname in ipairs(table.wrap(target:get("packages"))) do
+                local pkg = target:pkg(pkgname)
+                local linkdirs = pkg and pkg:get("linkdirs")
+                if linkdirs then
+                    target:add("rpathdirs", linkdirs)
+                end
+            end
+        end)
     elseif is_plat("windows") then
         add_cxflags("/EHsc /utf-8 /W4 /WX /wd4702", {force = true})
         add_ldflags("/FORCE:MULTIPLE", {force = true})
