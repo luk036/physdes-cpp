@@ -12,3 +12,18 @@ a.out
 compile_commands.json
 .pytest_cache/
 .ruff_cache/
+
+# Figures emitted at the repo root by tests and examples.
+# Checked-in figures belong in imgs/, experiments/ or paper/figures/.
+/demo_overlap.svg
+/basic_clock_tree.svg
+/interactive_clock_tree.svg
+/visualize_tree*.svg
+/test_*.svg
+/dme_*.svg
+/example_route*.svg
+/rpolygon_*.svg
+/rpolygon_*.png
+/steiner_forest_grid.svg
+/random_orthogonal_polygon.svg
+/rectilinear-shapes-*.svg
