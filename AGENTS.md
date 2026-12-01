@@ -15,8 +15,7 @@ physdes-cpp/
 ├── source/             # Implementation files (*.cpp)
 ├── test/source/        # Unit tests (*.cpp)
 ├── standalone/         # Standalone executable
-├── cmake/              # CMake modules
-├── all/                # Combined build (all targets)
+├── experiments/        # Experiments
 ├── bench/              # Benchmarks
 └── .github/workflows/  # CI pipelines
 ```
@@ -29,6 +28,22 @@ physdes-cpp/
 cmake -B build
 cmake --build build
 ```
+
+### Build with xmake
+
+`xmake.lua` mirrors the CMake targets. Its options are `--tests` (default on),
+`--benchmarks` (default off) and `--native` (default off).
+
+```bash
+xmake f -m release -y                  # configure
+xmake -y                              # build library, tests, experiment
+xmake test -v                         # run the doctest suite
+xmake f -m release -y --benchmarks=y  # build every bench/*.cpp
+xmake install -o staging              # install headers, library, CMake package files
+```
+
+`--native=y` enables `-march=native` / `/arch:AVX2` for release builds; it stays
+off by default so that artifacts are portable.
 
 ### Test Suite
 
@@ -86,17 +101,13 @@ pip install clang-format==18.1.2 cmake_format==0.6.13 pyyaml
 ### Code Coverage
 
 ```bash
-cmake -B build -DENABLE_TEST_COVERAGE=1
-cmake --build build
-./build/RectiTests
+cmake --build build --target coverage   # after configuring with -DRECTI_ENABLE_COVERAGE=ON
 ```
 
 ### Sanitizers
 
-```bash
-cmake -B build -DUSE_SANITIZER=Address
-cmake -B build -DUSE_SANITIZER='Address;Undefined'
-```
+No CMake option; pass the flags yourself, e.g.
+`-DCMAKE_CXX_FLAGS="-fsanitize=address,undefined" -DCMAKE_EXE_LINKER_FLAGS="-fsanitize=address,undefined"`.
 
 ### Static Analyzers
 ```bash

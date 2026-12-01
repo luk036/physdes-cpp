@@ -104,6 +104,25 @@ open build/doxygen/html/index.html
 
 To build the documentation locally, you will need Doxygen and Graphviz installed on your system.
 
+### Build with xmake
+
+An equivalent `xmake.lua` is provided for the [xmake](https://xmake.io) build system.
+Its options mirror the CMake switches. The sibling `../lds-cpp` headers must be
+checked out next to this repo for the test suite.
+
+```bash
+xmake f -m release -y                  # configure
+xmake -y                              # build library, tests, experiment
+xmake test -v                         # run the doctest suite
+
+# optional targets
+xmake f -m release -y --benchmarks=y  # build every bench/*.cpp
+xmake install -o staging              # install headers, library, CMake package files
+```
+
+`--native=y` enables `-march=native` / `/arch:AVX2` for release builds; it is off
+by default so that artifacts stay portable.
+
 ### Build everything at once
 
 A single build configuration from the project root builds the library, tests and standalone together.

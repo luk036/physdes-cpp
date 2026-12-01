@@ -1,207 +1,123 @@
 set_languages("c++20")
+set_version("1.2.6")
 
-add_rules("mode.debug", "mode.release", "mode.coverage")
-add_requires("fmt >= 12.1.0", { alias = "fmt" })
-add_requires("doctest", { alias = "doctest" })
--- add_requires("microsoft-gsl", { alias = "ms-gsl" })
-add_requires("nanobench")
-add_requires("spdlog v1.17.0", { alias = "spdlog", configs = {fmt_external = true} })
-
-if is_mode("coverage") then
-	add_cxflags("-ftest-coverage", "-fprofile-arcs", { force = true })
+-- MSVC has no gcov runtime, so only add the coverage mode where it can work.
+if is_plat("windows") then
+    add_rules("mode.debug", "mode.release")
+else
+    add_rules("mode.debug", "mode.release", "mode.coverage")
 end
 
-if is_mode("release") then
-    if is_plat("windows") then
-        add_cxflags("/GL", { force = true })
-        add_ldflags("/LTCG", { force = true })
-    elseif is_plat("linux") then
-        add_cxflags("-flto", { force = true })
-        add_ldflags("-flto", { force = true })
+add_requires("fmt >= 12.1.0", "doctest", "nanobench")
+add_requires("spdlog v1.17.0", {configs = {fmt_external = true}})
+
+-- ---------------------------------------------------------------------------
+-- Options (mirror the CMake configuration)
+-- ---------------------------------------------------------------------------
+option("tests")
+    set_default(true)
+    set_showmenu(true)
+    set_description("Build the doctest suite")
+
+option("benchmarks")
+    set_default(false)
+    set_showmenu(true)
+    set_description("Build the nanobench micro-benchmarks")
+
+option("native")
+    set_default(false)
+    set_showmenu(true)
+    set_description("Tune release builds for the host CPU")
+
+-- Coverage is gcov-based (GCC/Clang). MSVC has no gcov runtime, so warn instead
+-- of silently pretending the build is instrumented.
+if is_mode("coverage") and is_plat("windows") then
+    print("warning: coverage mode requires GCC/Clang (gcov); MSVC builds will not be instrumented")
+end
+
+-- xmake scopes root-level target settings to the most recent option(), so the
+-- settings shared by every target live here and are applied inside each target.
+function project_settings()
+    add_includedirs("include")
+
+    if is_mode("release") then
+        if is_plat("windows") then
+            add_cxflags("/GL", {force = true})
+            add_ldflags("/LTCG", {force = true})
+        elseif is_plat("linux") then
+            add_cxflags("-flto", {force = true})
+            add_ldflags("-flto", {force = true})
+        end
+    end
+
+    -- Host-native tuning is opt-in: it makes binaries non-portable and builds
+    -- non-reproducible, so it is off by default.
+    if is_plat("linux") then
+        set_warnings("all", "error")
+        -- Termux/Android ships its libc++ headers under $PREFIX
+        local prefix = os.getenv("PREFIX")
+        if prefix then
+            add_cxflags("-Wno-unused-command-line-argument", {force = true})
+            add_sysincludedirs(prefix .. "/include/c++/v1", prefix .. "/include", {public = true})
+        end
+        if is_mode("release") and has_config("native") then
+            add_cxflags("-march=native", "-mtune=native", {force = true})
+        end
+    elseif is_plat("windows") then
+        add_cxflags("/EHsc /utf-8 /W4 /WX /wd4702", {force = true})
+        add_ldflags("/FORCE:MULTIPLE", {force = true})
+        if is_mode("release") and has_config("native") then
+            add_cxflags("/arch:AVX2", {force = true})
+        end
     end
 end
 
-if is_plat("linux") then
-	set_warnings("all", "error")
-	-- add_cxflags("-Wconversion", {force = true})
-    -- Check if we're on Termux/Android
-    local termux_prefix = os.getenv("PREFIX")
-    if termux_prefix then
-        add_cxflags("-Wno-unused-command-line-argument", {force = true})
-        add_sysincludedirs(termux_prefix .. "/include/c++/v1", {public = true})
-        add_sysincludedirs(termux_prefix .. "/include", {public = true})
-    end
-elseif is_plat("windows") then
-	add_cxflags("/EHsc /utf-8 /W4 /WX /wd4702", { force = true })
-	add_ldflags("/FORCE:MULTIPLE", { force = true })
-end
-
+-- ---------------------------------------------------------------------------
+-- Library target
+-- ---------------------------------------------------------------------------
 target("Recti")
-set_kind("static")
-add_includedirs("include", { public = true })
-add_files("source/*.cpp")
-add_packages("fmt", "spdlog")
-
-target("test_recti")
-set_kind("binary")
-add_deps("Recti")
-add_includedirs("include", { public = true })
-add_includedirs("../lds-cpp/include", { public = true })
-add_files("test/source/*.cpp")
-add_packages("doctest", "fmt", "spdlog")
-
--- Check if rapidcheck was downloaded by CMake (check both build and build_test directories)
--- local rapidcheck_dir = path.join(os.projectdir(), "build_test", "_deps", "rapidcheck-src")
--- local rapidcheck_lib_dir = path.join(os.projectdir(), "build_test", "_deps", "rapidcheck-build")
--- if not os.isdir(rapidcheck_dir) then
---     rapidcheck_dir = path.join(os.projectdir(), "build", "_deps", "rapidcheck-src")
---     rapidcheck_lib_dir = path.join(os.projectdir(), "build", "_deps", "rapidcheck-build")
--- end
-
--- if is_plat("windows") then
---     rapidcheck_lib_dir = path.join(rapidcheck_lib_dir, "Release")
--- end
-
--- if os.isdir(rapidcheck_dir) and os.isdir(rapidcheck_lib_dir) then
---     add_includedirs(path.join(rapidcheck_dir, "include"))
---     add_linkdirs(rapidcheck_lib_dir)
---     add_links("rapidcheck")
---     add_defines("RAPIDCHECK_H")
--- end
-
-add_tests("default")
-
-target("bench_dme")
-    set_kind("binary")
-    add_deps("Recti")
-    add_includedirs("include", { public = true })
-    add_files("bench/bench_dme.cpp")
-    add_packages("nanobench", "fmt", "spdlog")
- 
-target("bench_main")
-set_kind("binary")
-add_deps("Recti")
-add_includedirs("include", { public = true })
-add_files("bench/bench_main.cpp")
-add_packages("nanobench", "fmt", "spdlog")
-add_tests("default")
-
-target("bench_full")
-    set_kind("binary")
-    add_deps("Recti")
-    add_includedirs("include", { public = true })
-    add_includedirs("experiments", { public = true })
-    add_files("bench/bench_full.cpp")
+    set_kind("static")
+    add_files("source/*.cpp")
     add_packages("fmt", "spdlog")
+    add_headerfiles("include/(recti/**.hpp)")
+    add_includedirs("include", {public = true})
+    add_rules("utils.install.cmake_importfiles")
+    project_settings()
 
-target("bench_robust")
-    set_kind("binary")
-    add_deps("Recti")
-    add_includedirs("include", { public = true })
-    add_files("bench/bench_robust.cpp")
-    add_packages("fmt", "spdlog")
+-- ---------------------------------------------------------------------------
+-- Tests
+-- ---------------------------------------------------------------------------
+if has_config("tests") then
+    target("test_recti")
+        set_kind("binary")
+        add_deps("Recti")
+        add_includedirs("../lds-cpp/include", {public = true})
+        add_files("test/source/*.cpp")
+        add_packages("doctest", "fmt", "spdlog")
+        add_tests("default")
+        project_settings()
+end
 
-target("bench_repr")
-    set_kind("binary")
-    add_deps("Recti")
-    add_includedirs("include", { public = true })
-    add_files("bench/bench_repr.cpp")
-    add_packages("fmt", "spdlog")
+-- ---------------------------------------------------------------------------
+-- Benchmarks: one target per bench/*.cpp, matching the CMake glob
+-- ---------------------------------------------------------------------------
+if has_config("benchmarks") then
+    for _, bench_file in ipairs(os.files("bench/*.cpp")) do
+        local bench_name = path.basename(bench_file)
+        target(bench_name)
+            set_kind("binary")
+            add_deps("Recti")
+            add_includedirs("experiments", {public = true})
+            add_files(bench_file)
+            add_packages("nanobench", "fmt", "spdlog")
+            project_settings()
+    end
+end
 
-target("bench_cut")
-    set_kind("binary")
-    add_deps("Recti")
-    add_includedirs("include", { public = true })
-    add_files("bench/bench_cut.cpp")
-    add_packages("fmt", "spdlog")
-
+-- ---------------------------------------------------------------------------
+-- Experiments / example executable
+-- ---------------------------------------------------------------------------
 target("steiner_forest_grid")
     set_kind("binary")
     add_files("experiments/steiner_forest_grid.cpp")
-
-target("bench_steiner")
-    set_kind("binary")
-    add_files("bench/bench_steiner.cpp")
-
-target("bench_router")
-    set_kind("binary")
-    add_deps("Recti")
-    add_includedirs("include", { public = true })
-    add_files("bench/bench_router.cpp")
-    add_packages("fmt", "spdlog")
-
-target("test_spdlogger_simple")
-set_kind("binary")
-add_deps("Recti")
-add_includedirs("include", { public = true })
-add_files("test_spdlogger_simple.cpp")
-add_packages("spdlog")
-
---
--- If you want to known more usage about xmake, please see https://xmake.io
---
--- ## FAQ
---
--- You can enter the project directory firstly before building project.
---
---   $ cd projectdir
---
--- 1. How to build project?
---
---   $ xmake
---
--- 2. How to configure project?
---
---   $ xmake f -p [macosx|linux|iphoneos ..] -a [x86_64|i386|arm64 ..] -m [debug|release]
---
--- 3. Where is the build output directory?
---
---   The default output directory is `./build` and you can configure the output directory.
---
---   $ xmake f -o outputdir
---   $ xmake
---
--- 4. How to run and debug target after building project?
---
---   $ xmake run [targetname]
---   $ xmake run -d [targetname]
---
--- 5. How to install target to the system directory or other output directory?
---
---   $ xmake install
---   $ xmake install -o installdir
---
--- 6. Add some frequently-used compilation flags in xmake.lua
---
--- @code
---    -- add debug and release modes
---    add_rules("mode.debug", "mode.release")
---
---    -- add macro defination
---    add_defines("NDEBUG", "_GNU_SOURCE=1")
---
---    -- set warning all as error
---    set_warnings("all", "error")
---
---    -- set language: c99, c++11
---    set_languages("c99", "c++11")
---
---    -- set optimization: none, faster, fastest, smallest
---    set_optimize("fastest")
---
---    -- add include search directories
---    add_includedirs("/usr/include", "/usr/local/include")
---
---    -- add link libraries and search directories
---    add_links("tbox")
---    add_linkdirs("/usr/local/lib", "/usr/lib")
---
---    -- add system link libraries
---    add_syslinks("z", "pthread")
---
---    -- add compilation and link flags
---    add_cxflags("-stdnolib", "-fno-strict-aliasing")
---    add_ldflags("-L/usr/local/lib", "-lpthread", {force = true})
---
--- @endcode
---
+    project_settings()
