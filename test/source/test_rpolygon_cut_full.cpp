@@ -11,64 +11,64 @@ using namespace recti;
 
 namespace {
 
-auto twelve_point_full() -> std::vector<Point<int>> {
-    return {{-1, 1}, {0, 1}, {0, 0}, {1, 0}, {1, -1}, {3, -1}, {3, 0}, {4, 0},
-            {4, 1},  {6, 1}, {6, 2}, {5, 2}, {5, 5}, {4, 5},  {4, 4}, {3, 4},
-            {3, 2},  {2, 2}, {2, 3}, {1, 3}, {1, 2}, {0, 2},  {0, 3}, {-1, 3}};
-}
-
-auto comb_full(int k) -> std::vector<Point<int>> {
-    const int w = 2 * k + 1;
-    const int h = 2;
-    std::vector<Point<int>> full;
-    full.emplace_back(0, 0);
-    full.emplace_back(w, 0);
-    full.emplace_back(w, h);
-    int x = w;
-    for (int i = 0; i < k; ++i) {
-        --x;
-        full.emplace_back(x, h);
-        full.emplace_back(x, h - 1);
-        --x;
-        full.emplace_back(x, h - 1);
-        full.emplace_back(x, h);
+    auto twelve_point_full() -> std::vector<Point<int>> {
+        return {{-1, 1}, {0, 1}, {0, 0}, {1, 0}, {1, -1}, {3, -1}, {3, 0}, {4, 0},
+                {4, 1},  {6, 1}, {6, 2}, {5, 2}, {5, 5},  {4, 5},  {4, 4}, {3, 4},
+                {3, 2},  {2, 2}, {2, 3}, {1, 3}, {1, 2},  {0, 2},  {0, 3}, {-1, 3}};
     }
-    full.emplace_back(0, h);
-    return full;
-}
 
-auto even_index(std::span<const Point<int>> full) -> std::vector<Point<int>> {
-    std::vector<Point<int>> stored;
-    stored.reserve(full.size() / 2);
-    for (std::size_t i = 0; i < full.size(); i += 2) {
-        stored.push_back(full[i]);
-    }
-    return stored;
-}
-
-auto area_x2(std::span<const Point<int>> points) -> int {
-    return Polygon<int>{points}.signed_area_x2();
-}
-
-void check_partition(std::span<const Point<int>> full) {
-    const bool is_ccw = area_x2(full) > 0;
-    const auto pieces = rpolygon_cut_convex_full<int>(full, is_ccw);
-    CHECK(!pieces.empty());
-
-    int total = 0;
-    for (const auto& piece : pieces) {
-        CHECK(piece.size() >= 4);
-        CHECK(rpolygon_is_convex<int>(piece));
-        for (std::size_t i = 0; i < piece.size(); ++i) {
-            const auto& a = piece[i];
-            const auto& b = piece[(i + 1) % piece.size()];
-            const bool duplicate = a.xcoord() == b.xcoord() && a.ycoord() == b.ycoord();
-            CHECK_FALSE(duplicate);
+    auto comb_full(int k) -> std::vector<Point<int>> {
+        const int w = 2 * k + 1;
+        const int h = 2;
+        std::vector<Point<int>> full;
+        full.emplace_back(0, 0);
+        full.emplace_back(w, 0);
+        full.emplace_back(w, h);
+        int x = w;
+        for (int i = 0; i < k; ++i) {
+            --x;
+            full.emplace_back(x, h);
+            full.emplace_back(x, h - 1);
+            --x;
+            full.emplace_back(x, h - 1);
+            full.emplace_back(x, h);
         }
-        total += area_x2(piece);
+        full.emplace_back(0, h);
+        return full;
     }
-    CHECK_EQ(total, area_x2(full));
-}
+
+    auto even_index(std::span<const Point<int>> full) -> std::vector<Point<int>> {
+        std::vector<Point<int>> stored;
+        stored.reserve(full.size() / 2);
+        for (std::size_t i = 0; i < full.size(); i += 2) {
+            stored.push_back(full[i]);
+        }
+        return stored;
+    }
+
+    auto area_x2(std::span<const Point<int>> points) -> int {
+        return Polygon<int>{points}.signed_area_x2();
+    }
+
+    void check_partition(std::span<const Point<int>> full) {
+        const bool is_ccw = area_x2(full) > 0;
+        const auto pieces = rpolygon_cut_convex_full<int>(full, is_ccw);
+        CHECK(!pieces.empty());
+
+        int total = 0;
+        for (const auto& piece : pieces) {
+            CHECK(piece.size() >= 4);
+            CHECK(rpolygon_is_convex<int>(piece));
+            for (std::size_t i = 0; i < piece.size(); ++i) {
+                const auto& a = piece[i];
+                const auto& b = piece[(i + 1) % piece.size()];
+                const bool duplicate = a.xcoord() == b.xcoord() && a.ycoord() == b.ycoord();
+                CHECK_FALSE(duplicate);
+            }
+            total += area_x2(piece);
+        }
+        CHECK_EQ(total, area_x2(full));
+    }
 
 }  // namespace
 

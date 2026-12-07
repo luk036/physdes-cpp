@@ -15,8 +15,8 @@ namespace recti {
          * sharing y make the second point collinear, while sharing x makes the
          * first point collinear. Removing them leaves the polygon unchanged.
          */
-        template <typename T>
-        auto drop_collinear_points(std::vector<Point<T>> points) -> std::vector<Point<T>> {
+        template <typename T> auto drop_collinear_points(std::vector<Point<T>> points)
+            -> std::vector<Point<T>> {
             bool changed = true;
             while (changed && points.size() > 2) {
                 changed = false;
@@ -50,9 +50,10 @@ namespace recti {
      * @param[in] dir Function extracting comparison coordinates from a point.
      * @return A vector of points forming the monotone hull.
      */
-    template <typename T> auto rpolygon_make_monotone_hull(
-        std::span<const Point<T>> pointset, bool is_anticlockwise,
-        const std::function<std::pair<T, T>(const Point<T>&)>& dir) -> std::vector<Point<T>> {
+    template <typename T>
+    auto rpolygon_make_monotone_hull(std::span<const Point<T>> pointset, bool is_anticlockwise,
+                                     const std::function<std::pair<T, T>(const Point<T>&)>& dir)
+        -> std::vector<Point<T>> {
         if (pointset.size() <= 3) {
             return drop_collinear_points(std::vector<Point<T>>(pointset.begin(), pointset.end()));
         }

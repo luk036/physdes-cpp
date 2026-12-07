@@ -14,8 +14,8 @@
 namespace recti {
 
     template <typename FwIter, typename KeyFn, typename CmpFn>
-    auto create_mono_rpolygon(FwIter first, FwIter last, const KeyFn& dir,
-                              const CmpFn& cmp) -> bool {
+    auto create_mono_rpolygon(FwIter first, FwIter last, const KeyFn& dir, const CmpFn& cmp)
+        -> bool {
         assert(first != last);
 
         auto compare_by_direction = [&dir](const auto& right_elem, const auto& left_elem) -> bool {
@@ -75,8 +75,8 @@ namespace recti {
      * @return true if the polygon is monotone, false otherwise
      */
     template <typename T, typename DirFunc>
-    inline auto rpolygon_is_monotone(std::span<const Point<T>> pointset,
-                                     const DirFunc& dir) -> bool {
+    inline auto rpolygon_is_monotone(std::span<const Point<T>> pointset, const DirFunc& dir)
+        -> bool {
         if (pointset.size() <= 3) {
             return true;
         }
@@ -230,8 +230,8 @@ namespace recti {
      * @return A canonical stored sequence.
      * @throws std::runtime_error if an unexpected non-canonical configuration remains.
      */
-    template <typename T>
-    auto canonicalize(std::span<const Point<T>> pointset) -> std::vector<Point<T>> {
+    template <typename T> auto canonicalize(std::span<const Point<T>> pointset)
+        -> std::vector<Point<T>> {
         std::vector<Point<T>> result;
         result.reserve(pointset.size());
         for (const auto& point : pointset) {
@@ -299,8 +299,8 @@ namespace recti {
      * @param[in] pointset Even-index stored points.
      * @return The full boundary, with 2m vertices.
      */
-    template <typename T>
-    auto rpolygon_expand(std::span<const Point<T>> pointset) -> std::vector<Point<T>> {
+    template <typename T> auto rpolygon_expand(std::span<const Point<T>> pointset)
+        -> std::vector<Point<T>> {
         if (pointset.size() < 2) {
             return {};
         }
@@ -357,8 +357,8 @@ namespace recti {
      * @param[in] pointset Polygon vertices.
      * @return true if the polygon is oriented anti-clockwise.
      */
-    template <typename T>
-    auto rpolygon_is_anticlockwise(std::span<const Point<T>> pointset) -> bool {
+    template <typename T> auto rpolygon_is_anticlockwise(std::span<const Point<T>> pointset)
+        -> bool {
         const auto min_iterator = std::min_element(pointset.begin(), pointset.end());
         const auto prev_iterator = min_iterator != pointset.begin() ? std::prev(min_iterator)
                                                                     : std::prev(pointset.end());
@@ -539,7 +539,7 @@ namespace recti {
         std::vector<Point<int>>::iterator, std::vector<Point<int>>::iterator);
 
     template auto create_test_rpolygon<std::vector<Point<int>>::iterator>(
-        std::vector<Point<int>>::iterator,
-        std::vector<Point<int>>::iterator) -> std::vector<Point<int>>;
+        std::vector<Point<int>>::iterator, std::vector<Point<int>>::iterator)
+        -> std::vector<Point<int>>;
 
 }  // namespace recti

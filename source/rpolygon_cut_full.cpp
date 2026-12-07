@@ -11,8 +11,8 @@
 namespace recti {
     namespace {
 
-        template <typename T>
-        auto canonicalize_full(std::vector<Point<T>> pts) -> std::vector<Point<T>> {
+        template <typename T> auto canonicalize_full(std::vector<Point<T>> pts)
+            -> std::vector<Point<T>> {
             bool changed = true;
             while (changed && pts.size() >= 2) {
                 changed = false;
@@ -47,9 +47,9 @@ namespace recti {
             return pts;
         }
 
-        template <typename T, typename Key>
-        auto cycle_is_monotone(Dllink<size_t>* start, const std::vector<Point<T>>& pts,
-                               const Key& key) -> bool {
+        template <typename T, typename Key> auto cycle_is_monotone(Dllink<size_t>* start,
+                                                                   const std::vector<Point<T>>& pts,
+                                                                   const Key& key) -> bool {
             auto* min_node = start;
             auto* max_node = start;
             for (auto* cur = start->next; cur != start; cur = cur->next) {
@@ -95,9 +95,8 @@ namespace recti {
             long long distance = 0;
         };
 
-        template <typename T>
-        auto find_cut_target(Dllink<size_t>* start, Dllink<size_t>* reflex,
-                             const std::vector<Point<T>>& pts) -> CutTarget {
+        template <typename T> auto find_cut_target(Dllink<size_t>* start, Dllink<size_t>* reflex,
+                                                   const std::vector<Point<T>>& pts) -> CutTarget {
             const auto& v = pts[reflex->data];
 
             int horizontal_dir = 0;
@@ -126,7 +125,8 @@ namespace recti {
                         const long long lo = std::min(pa.ycoord(), pb.ycoord());
                         const long long hi = std::max(pa.ycoord(), pb.ycoord());
                         if (lo <= v.ycoord() && v.ycoord() <= hi) {
-                            const long long delta = static_cast<long long>(pa.xcoord()) - v.xcoord();
+                            const long long delta
+                                = static_cast<long long>(pa.xcoord()) - v.xcoord();
                             if (horizontal_dir == 0 || delta * horizontal_dir < 0) {
                                 const long long dist = std::abs(delta);
                                 if (!found || dist < best.distance) {
@@ -139,7 +139,8 @@ namespace recti {
                         const long long lo = std::min(pa.xcoord(), pb.xcoord());
                         const long long hi = std::max(pa.xcoord(), pb.xcoord());
                         if (lo <= v.xcoord() && v.xcoord() <= hi) {
-                            const long long delta = static_cast<long long>(pa.ycoord()) - v.ycoord();
+                            const long long delta
+                                = static_cast<long long>(pa.ycoord()) - v.ycoord();
                             if (vertical_dir == 0 || delta * vertical_dir < 0) {
                                 const long long dist = std::abs(delta);
                                 if (!found || dist < best.distance) {
@@ -155,8 +156,8 @@ namespace recti {
             return best;
         }
 
-        template <typename T>
-        auto collect_indices(Dllink<size_t>* start) -> std::vector<std::size_t> {
+        template <typename T> auto collect_indices(Dllink<size_t>* start)
+            -> std::vector<std::size_t> {
             std::vector<std::size_t> indices;
             auto* cur = start;
             do {
@@ -191,9 +192,8 @@ namespace recti {
             const auto& pa = pts[a->data];
             const auto& v = pts[reflex->data];
 
-            const Point<T> cut_point = target.vertical
-                                           ? Point<T>(pa.xcoord(), v.ycoord())
-                                           : Point<T>(v.xcoord(), pa.ycoord());
+            const Point<T> cut_point = target.vertical ? Point<T>(pa.xcoord(), v.ycoord())
+                                                       : Point<T>(v.xcoord(), pa.ycoord());
             const std::size_t cut_index = pts.size();
             pts.push_back(cut_point);
 

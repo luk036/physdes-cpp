@@ -288,8 +288,8 @@ namespace recti {
      * @return `true` if the resulting RPolygon is anti-clockwise, `false` otherwise.
      */
     template <typename FwIter, typename KeyFn, typename CmpFn>
-    auto create_mono_rpolygon(FwIter first, FwIter last, const KeyFn& dir,
-                              const CmpFn& cmp) -> bool;
+    auto create_mono_rpolygon(FwIter first, FwIter last, const KeyFn& dir, const CmpFn& cmp)
+        -> bool;
 
     /**
      * @brief Create a x-monotone rectilinear polygon (RPolygon) object.
@@ -408,8 +408,8 @@ namespace recti {
      * @param pointset The even-index vertices of the polygon
      * @return A canonical stored sequence
      */
-    template <typename T>
-    auto canonicalize(std::span<const Point<T>> pointset) -> std::vector<Point<T>>;
+    template <typename T> auto canonicalize(std::span<const Point<T>> pointset)
+        -> std::vector<Point<T>>;
 
     /**
      * @brief Expand an even-index stored sequence to the full boundary.
@@ -421,8 +421,8 @@ namespace recti {
      * @param pointset The even-index stored points
      * @return The full boundary, with 2m vertices
      */
-    template <typename T>
-    auto rpolygon_expand(std::span<const Point<T>> pointset) -> std::vector<Point<T>>;
+    template <typename T> auto rpolygon_expand(std::span<const Point<T>> pointset)
+        -> std::vector<Point<T>>;
 
     /**
      * @brief Determine if a point is within a rectilinear polygon.
@@ -453,6 +453,6 @@ namespace recti {
      * @param pointset The set of points defining the rectilinear polygon.
      * @return true if the polygon is oriented anti-clockwise, false otherwise.
      */
-    template <typename T>
-    auto rpolygon_is_anticlockwise(std::span<const Point<T>> pointset) -> bool;
+    template <typename T> auto rpolygon_is_anticlockwise(std::span<const Point<T>> pointset)
+        -> bool;
 }  // namespace recti

@@ -95,9 +95,10 @@ namespace recti {
             return nullptr;
         }
 
-        template <typename T> static auto find_min_dist_point_convex(
-            const std::vector<Point<T>>& lst,
-            Dllink<size_t>* vcurr) -> std::pair<Dllink<size_t>*, bool> {
+        template <typename T>
+        static auto find_min_dist_point_convex(const std::vector<Point<T>>& lst,
+                                               Dllink<size_t>* vcurr)
+            -> std::pair<Dllink<size_t>*, bool> {
             return _find_min_dist_point<T>(lst, vcurr, vcurr->next, lst[vcurr->data]);
         }
 
@@ -128,8 +129,7 @@ namespace recti {
 
         template <typename T, typename RecurFn>
         static auto try_degenerate_two_node_split(Dllink<size_t>* vcurr, Dllink<size_t>* v_min,
-                                                  bool vertical,
-                                                  const std::vector<Point<T>>& lst,
+                                                  bool vertical, const std::vector<Point<T>>& lst,
                                                   const RecurFn& recur)
             -> std::optional<std::vector<std::vector<size_t>>> {
             const auto& p_min = lst[v_min->data];
@@ -149,8 +149,7 @@ namespace recti {
             }
 
             const auto& first_point = lst[first->data];
-            if (first_point.xcoord() == p_min.xcoord()
-                || first_point.ycoord() == p_min.ycoord()) {
+            if (first_point.xcoord() == p_min.xcoord() || first_point.ycoord() == p_min.ycoord()) {
                 return std::nullopt;
             }
 
@@ -588,16 +587,16 @@ namespace recti {
                                                                const std::function<bool(int)>&,
                                                                RDllist&);
 
-    template auto rpolygon_cut_convex<int>(std::span<const Point<int>>,
-                                           bool) -> std::vector<std::vector<Point<int>>>;
+    template auto rpolygon_cut_convex<int>(std::span<const Point<int>>, bool)
+        -> std::vector<std::vector<Point<int>>>;
 
-    template auto rpolygon_cut_explicit<int>(std::span<const Point<int>>,
-                                             bool) -> std::vector<std::vector<Point<int>>>;
+    template auto rpolygon_cut_explicit<int>(std::span<const Point<int>>, bool)
+        -> std::vector<std::vector<Point<int>>>;
 
-    template auto rpolygon_cut_implicit<int>(std::span<const Point<int>>,
-                                             bool) -> std::vector<std::vector<Point<int>>>;
+    template auto rpolygon_cut_implicit<int>(std::span<const Point<int>>, bool)
+        -> std::vector<std::vector<Point<int>>>;
 
-    template auto rpolygon_cut_rectangle<int>(std::span<const Point<int>>,
-                                              bool) -> std::vector<std::vector<Point<int>>>;
+    template auto rpolygon_cut_rectangle<int>(std::span<const Point<int>>, bool)
+        -> std::vector<std::vector<Point<int>>>;
 
 }  // namespace recti
