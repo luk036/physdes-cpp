@@ -1,5 +1,4 @@
 #include <doctest/doctest.h>
-#include <fmt/core.h>
 
 #include <filesystem>
 #include <lds/ilds.hpp>
@@ -20,8 +19,8 @@ static auto generate_random_sinks(size_t num_sinks, unsigned int seed) -> std::v
     std::vector<Sink> sinks;
     sinks.reserve(num_sinks);
     for (size_t i = 0; i < num_sinks; ++i) {
-        sinks.emplace_back(fmt::format("s{}", i), Point<int>(static_cast<int>(hgenX.pop()),
-                                                             static_cast<int>(hgenY.pop())));
+        sinks.emplace_back("s" + std::to_string(i), Point<int>(static_cast<int>(hgenX.pop()),
+                                                               static_cast<int>(hgenY.pop())));
     }
     return sinks;
 }

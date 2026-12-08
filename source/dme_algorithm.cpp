@@ -1,7 +1,6 @@
-#include <fmt/core.h>
-
 #include <algorithm>
 #include <iostream>
+#include <string>
 #include <recti/dme_algorithm.hpp>
 #include <recti/logger.hpp>
 
@@ -137,7 +136,7 @@ namespace recti {
         NodeIdx left_child = build_merging_tree_impl(buffer, lo, mid, !vertical);
         NodeIdx right_child = build_merging_tree_impl(buffer, mid, hi, !vertical);
 
-        std::string id = fmt::format("n{}", node_id++);
+        std::string id = "n" + std::to_string(node_id++);
         Point<int> pos = tree.get(left_child).position;
         NodeIdx parent_idx = tree.add(TreeNode(id, pos));
 

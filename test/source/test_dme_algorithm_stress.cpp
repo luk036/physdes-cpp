@@ -1,5 +1,4 @@
 #include <doctest/doctest.h>
-#include <fmt/core.h>
 
 #include <iostream>
 #include <memory>
@@ -27,7 +26,7 @@ namespace {
 
         sinks.reserve(num_sinks);
         for (int i = 0; i < num_sinks; ++i) {
-            sinks.emplace_back(fmt::format("s{}", i),
+            sinks.emplace_back("s" + std::to_string(i),
                                Point<int>(distrib_coord(gen), distrib_coord(gen)),
                                distrib_cap(gen));
         }
@@ -58,7 +57,7 @@ TEST_SUITE("DMEAlgorithm Stress Tests") {
         const int grid_size = 10;
         for (int i = 0; i < grid_size; ++i) {
             for (int j = 0; j < grid_size; ++j) {
-                sinks.emplace_back(fmt::format("s{}", i * grid_size + j),
+                sinks.emplace_back("s" + std::to_string(i * grid_size + j),
                                    Point<int>(i * 100, j * 100), 1.0);
             }
         }
@@ -96,7 +95,7 @@ TEST_SUITE("DMEAlgorithm Stress Tests") {
         const int num_sinks = 50;
         sinks.reserve(num_sinks);
         for (int i = 0; i < num_sinks; ++i) {
-            sinks.emplace_back(fmt::format("s{}", i), Point<int>(i * 100, 500), 1.0);
+            sinks.emplace_back("s" + std::to_string(i), Point<int>(i * 100, 500), 1.0);
         }
 
         auto dme = create_dme_algorithm<LinearDelayCalculator>(sinks);
@@ -115,7 +114,7 @@ TEST_SUITE("DMEAlgorithm Stress Tests") {
         const int num_sinks = 50;
         sinks.reserve(num_sinks);
         for (int i = 0; i < num_sinks; ++i) {
-            sinks.emplace_back(fmt::format("s{}", i), Point<int>(500, i * 100), 1.0);
+            sinks.emplace_back("s" + std::to_string(i), Point<int>(500, i * 100), 1.0);
         }
 
         auto dme = create_dme_algorithm<LinearDelayCalculator>(sinks);
