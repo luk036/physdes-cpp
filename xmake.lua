@@ -63,9 +63,9 @@ function project_settings()
     if is_plat("linux") then
         set_warnings("all", "error")
         -- Termux/Android ships its libc++ headers under $PREFIX
+        add_cxflags("-Wno-unused-command-line-argument", {force = true})
         local prefix = os.getenv("PREFIX")
         if prefix then
-            add_cxflags("-Wno-unused-command-line-argument", {force = true})
             add_sysincludedirs(prefix .. "/include/c++/v1", {public = true})
         end
         if is_mode("release") and has_config("native") then
