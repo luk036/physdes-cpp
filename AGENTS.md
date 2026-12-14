@@ -202,6 +202,10 @@ Existing pairs: `create_mono_rpolygon`, `rpolygon_is_monotone`,
 (each with `create_x...`/`create_y...`, `..._xmonotone`/`..._ymonotone`, or
 `..._xmonotone_hull`/`..._ymonotone_hull` wrappers, x first).
 
+**Exception — tiny bodies.** If the shared body would be only one or two lines,
+duplicating the x and y terms is usually simpler and clearer. The rule targets
+non-trivial algorithms, not a single arithmetic expression or accessor.
+
 ### Testing Patterns (doctest)
 
 ```cpp
