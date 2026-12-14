@@ -191,6 +191,17 @@ auto Vector2::normalize() -> void {
 - Use `constexpr` for compile-time evaluation
 - Prefer `std::unique_ptr` / `std::shared_ptr` over raw pointers
 
+### Direction Template Convention
+
+Rectilinear operations that have x and y variants are written **once** as a
+template parameterized by direction, with x as the model. The `*_x*` / `*_y*`
+wrappers only supply the direction key; never duplicate the body.
+
+Existing pairs: `create_mono_rpolygon`, `rpolygon_is_monotone`,
+`rpolygon_make_monotone_hull`, `create_mono_polygon`, `polygon_is_monotone`
+(each with `create_x...`/`create_y...`, `..._xmonotone`/`..._ymonotone`, or
+`..._xmonotone_hull`/`..._ymonotone_hull` wrappers, x first).
+
 ### Testing Patterns (doctest)
 
 ```cpp
